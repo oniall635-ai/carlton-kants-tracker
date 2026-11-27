@@ -998,7 +998,6 @@ function App() {
   const [pickFor, setPickFor] = useState(null);
   const [entering, setEntering] = useState(false);
   const [showBuilder, setShowBuilder] = useState(false);
-  const [showHcpMath, setShowHcpMath] = useState(false);
   const [editingIdx, setEditingIdx] = useState(null);
   const [profileFor, setProfileFor] = useState(null);
   const [lightbox, setLightbox] = useState(null);
@@ -1083,7 +1082,6 @@ function App() {
   const allPicked = Object.values(data.picks || {}).flat();
   const roundCount = (data.rounds || []).length;
   const progressPct = Math.round((roundCount / TOTAL_ROUNDS) * 100);
-  const formHcps = computeFormHandicaps(data.rounds, data.handicaps);
 
   const standings = PLAYERS.map(p => {
     let pts = 0, wins = 0, lollies = 0, mares = 0, ctp = 0, totalSf = 0, sfScores = [], best = -1, worst = 999;
@@ -1667,86 +1665,31 @@ function App() {
             })}
           </section>
 
-          {/* HANDICAPS & FORM INDEX */}
+          {/* HANDICAPS */}
           <section className="surface" style={{ marginBottom: 14 }}>
             <div className="surface-hd">
               <span className="eyebrow">Handicaps</span>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span className="mono" style={{ fontSize: 10.5, color: COL.faint }}>Tap value to edit</span>
-                {roundCount > 0 && (
-                  <button className="btn-quiet" onClick={() => setShowHcpMath(!showHcpMath)} style={{ minHeight: 26, padding: "2px 8px", fontSize: 11 }}>
-                    {showHcpMath ? "Hide math" : "Show math"}
-                  </button>
-                )}
-              </div>
+              <span className="mono" style={{ fontSize: 10.5, color: COL.faint }}>5-round league average / tap to edit</span>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)" }}>
-              {PLAYERS.map((p, i) => {
-                const fh = formHcps[p];
-                return (
-                  <div key={p} style={{ padding: "12px 6px", textAlign: "center", borderRight: i < 3 ? "1px solid var(--line)" : "none" }}>
-                    <div style={{ display: "flex", justifyContent: "center" }}><Avatar name={p} size={28} /></div>
-                    <div style={{ fontSize: 12.5, fontWeight: 600, marginTop: 6, color: COL.ink }}>{shortName(p)}</div>
-                    <button
-                      onClick={() => {
-                        const v = prompt(shortName(p) + " handicap:", (data.handicaps || {})[p] || "");
-                        if (v !== null) save({ ...data, handicaps: { ...(data.handicaps || {}), [p]: v.trim() } });
-                      }}
-                      className="mono"
-                      style={{ marginTop: 6, width: "100%", padding: "5px 4px", fontSize: 18, fontWeight: 600, background: "var(--card-2)", borderColor: "var(--line)", color: COL.ink }}
-                      title="Edit handicap"
-                    >
-                      {(data.handicaps || {})[p] || "-"}
-                    </button>
-                    {fh && (
-                      <div className="mono" style={{ fontSize: 9.5, color: COL.faint, marginTop: 6, lineHeight: 1.4 }}>
-                        <div style={{ color: COL.blueSoft }}>Avg {fh.avg}</div>
-                        <div>Best 2: {fh.best2}</div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            {showHcpMath && roundCount > 0 && (
-              <div style={{ borderTop: "1px solid var(--line)", background: "var(--card-2)", padding: "12px 14px" }}>
-                <div className="mono" style={{ fontSize: 10.5, color: COL.muted, marginBottom: 10, lineHeight: 1.5 }}>
-                  League rule: average of all {roundCount} rounds played. Per round: Diff = (113 / Slope) x (Adjusted Gross - Course Rating).
+              {PLAYERS.map((p, i) => (
+                <div key={p} style={{ padding: "14px 8px", textAlign: "center", borderRight: i < 3 ? "1px solid var(--line)" : "none" }}>
+                  <div style={{ display: "flex", justifyContent: "center" }}><Avatar name={p} size={30} /></div>
+                  <div style={{ fontSize: 13, fontWeight: 600, marginTop: 6, color: COL.ink }}>{shortName(p)}</div>
+                  <button
+                    onClick={() => {
+                      const v = prompt(shortName(p) + " handicap:", (data.handicaps || {})[p] || "");
+                      if (v !== null) save({ ...data, handicaps: { ...(data.handicaps || {}), [p]: v.trim() } });
+                    }}
+                    className="mono"
+                    style={{ marginTop: 8, width: "100%", padding: "6px 4px", fontSize: 20, fontWeight: 600, background: "var(--card-2)", borderColor: "var(--line)", color: COL.ink }}
+                    title="Edit handicap"
+                  >
+                    {(data.handicaps || {})[p] || "-"}
+                  </button>
                 </div>
-                {PLAYERS.map(p => {
-                  const fh = formHcps[p];
-                  if (!fh) return null;
-                  const bestTwoVals = [...fh.breakdown].map(b => b.sd).sort((a, b) => a - b).slice(0, 2);
-                  return (
-                    <div key={p} style={{ padding: "8px 0", borderTop: "1px solid var(--line)" }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
-                        <strong style={{ fontSize: 13, color: COL.ink }}>{p}</strong>
-                        <span className="mono" style={{ fontSize: 10.5, color: COL.muted }}>
-                          League Avg: <strong style={{ color: COL.ink }}>{fh.avg}</strong> (HCP {Math.round(fh.avg)}) / Best 2: {fh.best2} / WHS: {fh.whs}
-                        </span>
-                      </div>
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                        {fh.breakdown.map((b, bi) => {
-                          const isTop = bestTwoVals.includes(b.sd);
-                          return (
-                            <span key={bi} className="mono" style={{
-                              fontSize: 10,
-                              padding: "3px 7px",
-                              borderRadius: 4,
-                              background: isTop ? "var(--card)" : "transparent",
-                              border: `1px solid ${isTop ? COL.blueSoft : "var(--line)"}`,
-                              color: isTop ? COL.ink : COL.faint,
-                            }}>
-                              R{b.num} {b.course.split(" ")[0]}: {b.gross ? `${b.gross}g` : `~${b.ags}`} ({b.sd})
-                            </span>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+              ))}
+            </div>
           </section>
 
           {/* FORFEIT BUILDING */}
