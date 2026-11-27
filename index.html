@@ -1700,8 +1700,8 @@ function App() {
                     </button>
                     {fh && (
                       <div className="mono" style={{ fontSize: 9.5, color: COL.faint, marginTop: 6, lineHeight: 1.4 }}>
+                        <div style={{ color: COL.blueSoft }}>Avg {fh.avg}</div>
                         <div>Best 2: {fh.best2}</div>
-                        <div style={{ color: COL.blueSoft }}>Avg: {fh.avg}</div>
                       </div>
                     )}
                   </div>
@@ -1711,7 +1711,7 @@ function App() {
             {showHcpMath && roundCount > 0 && (
               <div style={{ borderTop: "1px solid var(--line)", background: "var(--card-2)", padding: "12px 14px" }}>
                 <div className="mono" style={{ fontSize: 10.5, color: COL.muted, marginBottom: 10, lineHeight: 1.5 }}>
-                  Formula per round: Diff = (113 / Slope) x (Adjusted Gross - Course Rating). WHS measures your best 40% of rounds (Best 2 of 5, matching 8 of 20), not your overall average.
+                  League rule: average of all {roundCount} rounds played. Per round: Diff = (113 / Slope) x (Adjusted Gross - Course Rating).
                 </div>
                 {PLAYERS.map(p => {
                   const fh = formHcps[p];
@@ -1722,7 +1722,7 @@ function App() {
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
                         <strong style={{ fontSize: 13, color: COL.ink }}>{p}</strong>
                         <span className="mono" style={{ fontSize: 10.5, color: COL.muted }}>
-                          Best 2: <strong style={{ color: COL.ink }}>{fh.best2}</strong> / Best 3: {fh.best3} / WHS 5-rd: {fh.whs} / All-5 Avg: {fh.avg}
+                          League Avg: <strong style={{ color: COL.ink }}>{fh.avg}</strong> (HCP {Math.round(fh.avg)}) / Best 2: {fh.best2} / WHS: {fh.whs}
                         </span>
                       </div>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
