@@ -525,29 +525,38 @@ const MAX_PHOTOS = 12;
 const COURSE_PICK_LIMIT = 6;
 const TOTAL_ROUNDS = 12;
 
-// Known Melbourne course ratings (Blue tees) for live WHS / 18Birdies differential estimates
+// Known Melbourne course ratings for live WHS / 18Birdies differential estimates
+const STARTING_HANDICAPS = { Fishy: 28, Sea: 36, "Brother Conor": 18, Niall: 18 };
 const COURSE_RATINGS = {
-  "churchill park": { par: 72, cr: 72.0, slope: 113.0 },
-  "gardeners run":  { par: 72, cr: 72.3, slope: 127.0 },
-  "gardiners run":  { par: 72, cr: 72.3, slope: 127.0 },
-  "eagle ridge":    { par: 72, cr: 73.4, slope: 137.0 },
-  "growling frog":  { par: 72, cr: 73.0, slope: 136.0 },
-  "eynesbury":      { par: 72, cr: 73.5, slope: 133.0 },
+  "churchill park":               { par: 72, cr: 72.0, slope: 113.0 },
+  "gardeners run":                { par: 72, cr: 72.3, slope: 127.0 },
+  "gardiners run":                { par: 72, cr: 72.3, slope: 127.0 },
+  "eagle ridge":                  { par: 72, cr: 73.4, slope: 137.0 },
+  "growling frog":                { par: 72, cr: 73.0, slope: 136.0 },
+  "yarrambat park":               { par: 72, cr: 73.0, slope: 122.0 },
+  "yarrambat park golf course":   { par: 72, cr: 73.0, slope: 122.0 },
+  "the valley golf club":         { par: 67, cr: 66.6, slope: 121.0 },
+  "the valley golf club, safety beach": { par: 67, cr: 66.6, slope: 121.0 },
+  "safety beach":                 { par: 67, cr: 66.6, slope: 121.0 },
+  "eynesbury":                    { par: 72, cr: 73.5, slope: 133.0 },
 };
 
 function computeFormHandicaps(rounds, baseHandicaps) {
   const result = {};
   PLAYERS.forEach(p => {
-    const h0 = parseFloat((baseHandicaps || {})[p]);
-    if (isNaN(h0)) { result[p] = null; return; }
+    const fallbackH = parseFloat((baseHandicaps || {})[p]);
     const diffs = [];
-    (rounds || []).forEach(r => {
+    (rounds || []).forEach((r, idx) => {
       if (r.isTeam) return;
       const sf = r.scores ? r.scores[p] : null;
       if (!sf || sf <= 0) return;
+      const hRound = r.handicaps && r.handicaps[p] != null
+        ? parseFloat(r.handicaps[p])
+        : (idx < 5 ? STARTING_HANDICAPS[p] : fallbackH);
+      if (isNaN(hRound)) return;
       const key = (r.courseName || "").toLowerCase().trim();
       const rating = COURSE_RATINGS[key] || { par: 72, cr: 72.0, slope: 125.0 };
-      const ch = Math.round(h0 * (rating.slope / 113.0) + (rating.cr - rating.par));
+      const ch = Math.round(hRound * (rating.slope / 113.0) + (rating.cr - rating.par));
       const ags = rating.par + ch + (36 - sf);
       const sd = (113.0 / rating.slope) * (ags - rating.cr);
       diffs.push(Math.round(sd * 10) / 10);
