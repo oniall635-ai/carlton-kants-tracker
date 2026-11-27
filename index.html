@@ -1389,7 +1389,7 @@ function App() {
               )}
               <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
                 <UiIcon name="user" size={12} color={COL.faint} />
-                {nextRound.host === "All" ? "Everyone" : nextRound.host + (nextRoundCourseName ? " hosting" : " to book")}
+                {nextRound.host === "All" ? "Everyone" : nextRound.host === "Away day" ? "Away day" : nextRound.host + (nextRoundCourseName ? " hosting" : " to book")}
               </span>
               {nextRound.note && (
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
@@ -1445,7 +1445,6 @@ function App() {
         const ctpHist = (data.rounds || []).filter(r => r.ctp && r.ctp.winner === p);
         const summaryExcerpts = (data.rounds || []).map(r => ({ round: r, section: extractPlayerSection(r.summary, p) })).filter(x => x.section);
         const handicap = (data.handicaps || {})[p] || "-";
-        const fh = formHcps[p];
 
         return (
           <div>
@@ -1459,7 +1458,6 @@ function App() {
                   <div className="serif" style={{ fontSize: 26, lineHeight: 1.1 }}>{p}</div>
                   <div className="mono" style={{ fontSize: 11.5, color: COL.muted, marginTop: 5 }}>
                     HCP {handicap} / {ps.played} {ps.played === 1 ? "round" : "rounds"}
-                    {fh ? ` / Form ${fh.best2} (WHS ${fh.whs})` : ""}
                   </div>
                 </div>
                 <div style={{ textAlign: "right" }}>
@@ -1622,7 +1620,6 @@ function App() {
                       </div>
                       <div className="mono" style={{ fontSize: 11, color: COL.muted, marginTop: 2 }}>
                         HCP {s.hc || "-"}
-                        {formHcps[s.name] ? ` / Form ${formHcps[s.name].best2}` : ""}
                       </div>
                     </div>
                     <div style={{ textAlign: "right" }}>
@@ -2143,7 +2140,7 @@ function App() {
                       {!isFin && !done && (
                         <div className="mono" style={{ fontSize: 11, color: COL.muted, marginTop: 2 }}>
                           {sched.lockedCourseName
-                            ? [sched.lockedCourseName.split("\u00b7")[0].trim(), sched.teeTime, `${sched.host} hosting`].filter(Boolean).join(" / ")
+                            ? [sched.lockedCourseName.split("\u00b7")[0].trim(), sched.teeTime, sched.host === "Away day" ? "Away day" : `${sched.host} hosting`].filter(Boolean).join(" / ")
                             : `${sched.host} books`}
                         </div>
                       )}
